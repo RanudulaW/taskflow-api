@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -10,14 +11,26 @@ import {
 } from "../controllers/taskController.js";
 
 import { validateTask } from "../middleware/validateTask.js";
+import { validateTaskId } from "../middleware/validateTaskId.js";
 
 const router = express.Router();
 
+// Create a new task
 router.post("/", validateTask, createTask);
+
+// Retrieve all tasks
 router.get("/", getAllTasks);
-router.get("/:id", getTaskById);
-router.put("/:id", validateTask, updateTask);
-router.patch("/:id/status", updateTaskStatus);
-router.delete("/:id", deleteTask);
+
+// Retrieve a single task by ID
+router.get("/:id", validateTaskId, getTaskById);
+
+// Update all editable task fields
+router.put("/:id", validateTaskId, validateTask, updateTask);
+
+// Update only the task status
+router.patch("/:id/status", validateTaskId, updateTaskStatus);
+
+// Delete a task
+router.delete("/:id", validateTaskId, deleteTask);
 
 export default router;
