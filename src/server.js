@@ -1,6 +1,7 @@
 import express from "express";
 import pool from "./config/db.js";
 import taskRoutes from "./routes/taskRoutes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
@@ -26,6 +27,8 @@ app.get("/db-test", async (req, res) => {
         });
     }
 });
+
+app.use(errorHandler);
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
