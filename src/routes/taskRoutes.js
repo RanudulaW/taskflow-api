@@ -12,6 +12,7 @@ import {
 
 import { validateTask } from "../middleware/validateTask.js";
 import { validateTaskId } from "../middleware/validateTaskId.js";
+import { validateTaskStatus } from "../middleware/validateTaskStatus.js";
 
 const router = express.Router();
 
@@ -28,7 +29,7 @@ router.get("/:id", validateTaskId, getTaskById);
 router.put("/:id", validateTaskId, validateTask, updateTask);
 
 // Update only the task status
-router.patch("/:id/status", validateTaskId, updateTaskStatus);
+router.patch("/:id/status", validateTaskId, validateTaskStatus, updateTaskStatus);
 
 // Delete a task
 router.delete("/:id", validateTaskId, deleteTask);
