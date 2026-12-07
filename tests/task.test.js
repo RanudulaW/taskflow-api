@@ -33,6 +33,30 @@ describe("TaskFlow API Tests", () => {
 
     });
 
+    // Test 3: Create a new task
+    test("POST /api/tasks should create a new task", async () => {
+
+        const newTask = {
+            title: "Learn Automated Testing",
+            description: "Practice Jest and Supertest",
+            status: "Pending",
+            priority: "High"
+        };
+
+        const response = await request(app)
+            .post("/api/tasks")
+            .send(newTask);
+
+        expect(response.statusCode).toBe(201);
+
+        expect(response.body.task.title).toBe(
+            "Learn Automated Testing"
+        );
+
+        expect(response.body.task.status).toBe("Pending");
+
+    });
+
     // Close database connection after all tests
     afterAll(async () => {
         await pool.end();
