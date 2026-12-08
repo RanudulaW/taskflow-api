@@ -131,14 +131,12 @@ describe("TaskFlow API Tests", () => {
             priority: "Medium"
         };
 
-        // Create a task first
         const createResponse = await request(app)
             .post("/api/tasks")
             .send(newTask);
 
         const taskId = createResponse.body.task.id;
 
-        // Update only the task status
         const response = await request(app)
             .patch(`/api/tasks/${taskId}/status`)
             .send({
@@ -148,6 +146,37 @@ describe("TaskFlow API Tests", () => {
         expect(response.statusCode).toBe(200);
 
         expect(response.body.task.status).toBe("Completed");
+
+    });
+
+    // Test 7: Delete an existing task
+    test("DELETE /api/tasks/:id should delete a task", async () => {
+
+        const newTask = {
+            title: "Test Delete Request",
+            description: "Testing task deletion",
+            status: "Pending",
+            priority: "Low"
+        };
+
+        // Create a task first
+        const createResponse = await request(app)
+            .post("/api/tasks")
+            .send(newTask);
+
+        const taskId = createResponse.body.task.id;
+
+        // Delete the created task
+        const response = await request(app)
+            .delete(`/api/tasks/${taskId}`);
+
+        expect(response.statusCode).toBe(200);
+
+        // Verify that the task no longer exists
+        const getResponse = await request(app)
+            .get(`/api/tasks/${taskId}`);
+
+        expect(getResponse.statusCode).toBe(404);
 
     });
 
