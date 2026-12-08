@@ -60,7 +60,6 @@ describe("TaskFlow API Tests", () => {
     // Test 4: Retrieve a single task by ID
     test("GET /api/tasks/:id should return a single task", async () => {
 
-        // Create a task for testing
         const newTask = {
             title: "Test Retrieve Single Task",
             description: "Testing GET task by ID",
@@ -74,7 +73,6 @@ describe("TaskFlow API Tests", () => {
 
         const taskId = createResponse.body.task.id;
 
-        // Retrieve the created task
         const response = await request(app)
             .get(`/api/tasks/${taskId}`);
 
@@ -84,6 +82,44 @@ describe("TaskFlow API Tests", () => {
 
         expect(response.body.task.title).toBe(
             "Test Retrieve Single Task"
+        );
+
+    });
+
+    // Test 5: Update an existing task using PUT
+    test("PUT /api/tasks/:id should update a task", async () => {
+
+        const newTask = {
+            title: "Task Before Update",
+            description: "Original description",
+            status: "Pending",
+            priority: "Low"
+        };
+
+        // Create a task first
+        const createResponse = await request(app)
+            .post("/api/tasks")
+            .send(newTask);
+
+        const taskId = createResponse.body.task.id;
+
+        // Updated task details
+        const updatedTask = {
+            title: "Task After Update",
+            description: "Updated description",
+            status: "In Progress",
+            priority: "High"
+        };
+
+        // Send PUT request
+        const response = await request(app)
+            .put(`/api/tasks/${taskId}`)
+            .send(updatedTask);
+
+        expect(response.statusCode).toBe(200);
+
+        expect(response.body.task.title).toBe(
+            "Task After Update"
         );
 
     });
