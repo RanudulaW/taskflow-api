@@ -96,14 +96,12 @@ describe("TaskFlow API Tests", () => {
             priority: "Low"
         };
 
-        // Create a task first
         const createResponse = await request(app)
             .post("/api/tasks")
             .send(newTask);
 
         const taskId = createResponse.body.task.id;
 
-        // Updated task details
         const updatedTask = {
             title: "Task After Update",
             description: "Updated description",
@@ -111,7 +109,6 @@ describe("TaskFlow API Tests", () => {
             priority: "High"
         };
 
-        // Send PUT request
         const response = await request(app)
             .put(`/api/tasks/${taskId}`)
             .send(updatedTask);
@@ -121,6 +118,36 @@ describe("TaskFlow API Tests", () => {
         expect(response.body.task.title).toBe(
             "Task After Update"
         );
+
+    });
+
+    // Test 6: Update task status using PATCH
+    test("PATCH /api/tasks/:id/status should update task status", async () => {
+
+        const newTask = {
+            title: "Test PATCH Request",
+            description: "Testing partial task update",
+            status: "Pending",
+            priority: "Medium"
+        };
+
+        // Create a task first
+        const createResponse = await request(app)
+            .post("/api/tasks")
+            .send(newTask);
+
+        const taskId = createResponse.body.task.id;
+
+        // Update only the task status
+        const response = await request(app)
+            .patch(`/api/tasks/${taskId}/status`)
+            .send({
+                status: "Completed"
+            });
+
+        expect(response.statusCode).toBe(200);
+
+        expect(response.body.task.status).toBe("Completed");
 
     });
 
