@@ -57,6 +57,37 @@ describe("TaskFlow API Tests", () => {
 
     });
 
+    // Test 4: Retrieve a single task by ID
+    test("GET /api/tasks/:id should return a single task", async () => {
+
+        // Create a task for testing
+        const newTask = {
+            title: "Test Retrieve Single Task",
+            description: "Testing GET task by ID",
+            status: "Pending",
+            priority: "Medium"
+        };
+
+        const createResponse = await request(app)
+            .post("/api/tasks")
+            .send(newTask);
+
+        const taskId = createResponse.body.task.id;
+
+        // Retrieve the created task
+        const response = await request(app)
+            .get(`/api/tasks/${taskId}`);
+
+        expect(response.statusCode).toBe(200);
+
+        expect(response.body.task.id).toBe(taskId);
+
+        expect(response.body.task.title).toBe(
+            "Test Retrieve Single Task"
+        );
+
+    });
+
     // Close database connection after all tests
     afterAll(async () => {
         await pool.end();
