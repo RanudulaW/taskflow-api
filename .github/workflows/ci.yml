@@ -10,6 +10,30 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    # Start PostgreSQL for automated tests
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: taskflow_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d taskflow_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Database connection settings for the tests
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: taskflow_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,6 +46,24 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Create tasks table
+        run: |
+          node --input-type=module -e '
+          import pg from "pg";
+          const pool = new pg.Pool();
+          await pool.query(`
+            CREATE TABLE tasks (
+              id SERIAL PRIMARY KEY,
+              title VARCHAR(255) NOT NULL,
+              description TEXT,
+              status VARCHAR(50) DEFAULT '\''Pending'\'',
+              priority VARCHAR(20) DEFAULT '\''Medium'\'',
+              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+          `);
+          await pool.end();
+          '
 
       - name: Run automated tests
         run: npm test
