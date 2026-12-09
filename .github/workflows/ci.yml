@@ -35,23 +35,35 @@ jobs:
       DB_PASSWORD: postgres
 
     steps:
+      # Get the project source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Install Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      # Install project dependencies
       - name: Install dependencies
         run: npm ci
 
+      # Create the tasks table in PostgreSQL
       - name: Create tasks table
         run: |
           node --input-type=module -e '
           import pg from "pg";
-          const pool = new pg.Pool();
+
+          const pool = new pg.Pool({
+            host: process.env.DB_HOST,
+            port: process.env.DB_PORT,
+            database: process.env.DB_NAME,
+            user: process.env.DB_USER,
+            password: process.env.DB_PASSWORD,
+          });
+
           await pool.query(`
             CREATE TABLE tasks (
               id SERIAL PRIMARY KEY,
@@ -62,8 +74,10 @@ jobs:
               created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
           `);
+
           await pool.end();
           '
 
+      # Run automated API tests
       - name: Run automated tests
         run: npm test
