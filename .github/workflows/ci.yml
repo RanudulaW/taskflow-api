@@ -1,4 +1,4 @@
-name: TaskFlow API CI
+name: TaskFlow API CI/CD
 
 on:
   push:
@@ -6,7 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+# Permissions required to publish Docker images to GHCR
+permissions:
+  contents: read
+  packages: write
+
 jobs:
+  # Job 1: Run automated tests
   test:
     runs-on: ubuntu-latest
 
@@ -26,7 +32,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
-    # Database connection settings for the tests
+    # Database connection settings
     env:
       DB_HOST: localhost
       DB_PORT: 5432
@@ -35,22 +41,19 @@ jobs:
       DB_PASSWORD: postgres
 
     steps:
-      # Get the project source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Install Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      # Install project dependencies
       - name: Install dependencies
         run: npm ci
 
-      # Create the tasks table in PostgreSQL
+      # Create the tasks table
       - name: Create tasks table
         run: |
           node --input-type=module -e '
@@ -78,6 +81,49 @@ jobs:
           await pool.end();
           '
 
-      # Run automated API tests
       - name: Run automated tests
         run: npm test
+
+  # Job 2: Build and publish Docker image
+  publish-docker:
+    needs: test
+
+    # Publish only when code is pushed to main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Set up Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Login to GitHub Container Registry
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Generate Docker image tags
+      - name: Generate Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/ranudulaw/taskflow-api
+          tags: |
+            type=raw,value=latest
+            type=sha
+
+      # Build and publish the image
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
