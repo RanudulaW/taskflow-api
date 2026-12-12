@@ -40,16 +40,22 @@ jobs:
       DB_USER: postgres
       DB_PASSWORD: postgres
 
+      # Connection string used by src/config/db.js
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/taskflow_db
+
     steps:
+      # Get the project source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Install Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      # Install project dependencies
       - name: Install dependencies
         run: npm ci
 
@@ -81,6 +87,7 @@ jobs:
           await pool.end();
           '
 
+      # Run automated tests
       - name: Run automated tests
         run: npm test
 
@@ -94,6 +101,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Get the project source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -119,7 +127,7 @@ jobs:
             type=raw,value=latest
             type=sha
 
-      # Build and publish the image
+      # Build and publish Docker image
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
